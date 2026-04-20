@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>SmartCAPP – Intelligent Process Planning System</title>
+<link rel="stylesheet" href="style.css"/>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Rajdhani:wght@300;400;500;600;700&family=Orbitron:wght@400;700;900&display=swap" rel="stylesheet"/>
+</head>
+<body>
+
+<!-- Animated background grid -->
+<div class="bg-grid"></div>
+<div class="bg-scanline"></div>
+<canvas id="particleCanvas"></canvas>
+
+<!-- Top HUD bar -->
+<header class="hud-bar">
+  <div class="hud-left">
+    <span class="hud-dot pulse"></span>
+    <span class="hud-label">SYSTEM ONLINE</span>
+    <span class="hud-sep">|</span>
+    <span class="hud-label" id="clock"></span>
+  </div>
+  <div class="hud-center">
+    <div class="logo-wrap">
+      <div class="logo-icon">
+        <svg width="32" height="32" viewBox="0 0 32 32" fill="none">
+          <polygon points="16,2 30,10 30,22 16,30 2,22 2,10" stroke="#00ffe7" stroke-width="1.5" fill="none"/>
+          <polygon points="16,8 24,13 24,20 16,24 8,20 8,13" stroke="#00ffe7" stroke-width="1" fill="none" opacity="0.5"/>
+          <circle cx="16" cy="16" r="3" fill="#00ffe7"/>
+        </svg>
+      </div>
+      <div>
+        <h1 class="logo-title">SmartCAPP</h1>
+        <p class="logo-sub">Intelligent Process Planning System</p>
+      </div>
+    </div>
+  </div>
+  <div class="hud-right">
+    <button class="btn-arch" id="openLogicPanel">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5M2 12l10 5 10-5"/></svg>
+      View Architecture
+    </button>
+    <span class="hud-sep">|</span>
+    <span class="hud-label">v3.0.1</span>
+  </div>
+</header>
+
+<!-- Main layout -->
+<main class="main-layout">
+
+  <!-- LEFT: Input Panel -->
+  <section class="panel input-panel" id="inputPanel">
+    <div class="panel-header">
+      <span class="panel-tag">INPUT LAYER</span>
+      <h2 class="panel-title">Part Definition</h2>
+    </div>
+
+    <!-- Material & Production -->
+    <div class="field-group">
+      <label class="field-label">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 8v8M8 12h8"/></svg>
+        Material
+      </label>
+      <select id="material" class="field-select">
+        <option value="">— Select Material —</option>
+        <option value="mild_steel">Mild Steel (EN8 / IS 2062)</option>
+        <option value="alloy_steel">Alloy Steel (EN19 / 4140)</option>
+        <option value="stainless_steel">Stainless Steel (SS304 / SS316)</option>
+        <option value="aluminum">Aluminum Alloy (6061 / 7075)</option>
+        <option value="cast_iron">Cast Iron (Grey / Ductile)</option>
+        <option value="brass">Brass / Copper Alloy</option>
+        <option value="titanium">Titanium (Ti-6Al-4V)</option>
+        <option value="tool_steel">Tool Steel (D2 / H13)</option>
+      </select>
+    </div>
+
+    <div class="field-group">
+      <label class="field-label">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/></svg>
+        Production Type
+      </label>
+      <select id="production" class="field-select">
+        <option value="">— Select Production —</option>
+        <option value="single">Single / Prototype (1–5 parts)</option>
+        <option value="batch">Batch Production (6–500 parts)</option>
+        <option value="mass">Mass Production (500+ parts)</option>
+        <option value="continuous">Continuous / Flow Production</option>
+      </select>
+    </div>
+
+    <!-- Geometry inputs -->
+    <div class="field-group">
+      <label class="field-label">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>
+        Geometry Parameters
+      </label>
+      <div class="input-row">
+        <div class="input-cell">
+          <span class="input-sub">Diameter (mm)</span>
+          <input type="number" id="diameter" class="field-input" placeholder="e.g. 50" min="1" max="2000"/>
+        </div>
+        <div class="input-cell">
+          <span class="input-sub">Length (mm)</span>
+          <input type="number" id="length" class="field-input" placeholder="e.g. 200" min="1" max="10000"/>
+        </div>
+      </div>
+      <div class="input-row">
+        <div class="input-cell">
+          <span class="input-sub">Width (mm)</span>
+          <input type="number" id="width" class="field-input" placeholder="e.g. 80"/>
+        </div>
+        <div class="input-cell">
+          <span class="input-sub">Thickness (mm)</span>
+          <input type="number" id="thickness" class="field-input" placeholder="e.g. 20"/>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tolerance & Finish -->
+    <div class="field-group">
+      <label class="field-label">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+        Quality & Tolerance
+      </label>
+      <div class="input-row">
+        <div class="input-cell">
+          <span class="input-sub">Tolerance Grade</span>
+          <select id="tolerance" class="field-select" style="margin-top:4px">
+            <option value="">— Select —</option>
+            <option value="coarse">Coarse (IT14–IT16)</option>
+            <option value="medium">Medium (IT9–IT11)</option>
+            <option value="fine">Fine (IT6–IT8)</option>
+            <option value="ultra">Ultra-Fine (IT4–IT5)</option>
+          </select>
+        </div>
+        <div class="input-cell">
+          <span class="input-sub">Surface Finish (Ra μm)</span>
+          <select id="surfFinish" class="field-select" style="margin-top:4px">
+            <option value="">— Select —</option>
+            <option value="rough">Rough (Ra 12.5–25)</option>
+            <option value="medium">Medium (Ra 3.2–6.3)</option>
+            <option value="fine">Fine (Ra 0.8–1.6)</option>
+            <option value="mirror">Mirror (Ra < 0.1)</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <!-- Feature Selection -->
+    <div class="field-group">
+      <label class="field-label">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+        Part Features
+      </label>
+      <div class="feature-grid">
+        <!-- Primary features -->
+        <div class="feature-category">
+          <span class="feat-cat-label">PRIMARY GEOMETRY</span>
+          <label class="feat-check"><input type="checkbox" value="cylindrical" class="feat-cb" id="f_cylindrical"/><span class="checkmark"></span><span class="feat-text">Cylindrical Shaft</span></label>
+          <label class="feat-check"><input type="checkbox" value="flat_surface" class="feat-cb" id="f_flat"/><span class="checkmark"></span><span class="feat-text">Flat Surface / Plate</span></label>
+          <label class="feat-check"><input type="checkbox" value="stepped" class="feat-cb" id="f_stepped"/><span class="checkmark"></span><span class="feat-text">Step Turning</span></label>
+          <label class="feat-check"><input type="checkbox" value="taper" class="feat-cb" id="f_taper"/><span class="checkmark"></span><span class="feat-text">Taper / Conical</span></label>
+          <label class="feat-check"><input type="checkbox" value="contour" class="feat-cb" id="f_contour"/><span class="checkmark"></span><span class="feat-text">Profile / Contour</span></label>
+        </div>
+        <!-- Secondary features -->
+        <div class="feature-category">
+          <span class="feat-cat-label">SECONDARY FEATURES</span>
+          <label class="feat-check"><input type="checkbox" value="hole" class="feat-cb" id="f_hole"/><span class="checkmark"></span><span class="feat-text">Drilling / Boring</span></label>
+          <label class="feat-check"><input type="checkbox" value="thread_ext" class="feat-cb" id="f_thread_ext"/><span class="checkmark"></span><span class="feat-text">External Thread</span></label>
+          <label class="feat-check"><input type="checkbox" value="thread_int" class="feat-cb" id="f_thread_int"/><span class="checkmark"></span><span class="feat-text">Internal Thread</span></label>
+          <label class="feat-check"><input type="checkbox" value="slot" class="feat-cb" id="f_slot"/><span class="checkmark"></span><span class="feat-text">Slot / Keyway</span></label>
+          <label class="feat-check"><input type="checkbox" value="groove" class="feat-cb" id="f_groove"/><span class="checkmark"></span><span class="feat-text">Groove / Undercut</span></label>
+          <label class="feat-check"><input type="checkbox" value="knurl" class="feat-cb" id="f_knurl"/><span class="checkmark"></span><span class="feat-text">Knurling</span></label>
+        </div>
+        <!-- Finishing features -->
+        <div class="feature-category">
+          <span class="feat-cat-label">FINISHING & SPECIAL</span>
+          <label class="feat-check"><input type="checkbox" value="chamfer" class="feat-cb" id="f_chamfer"/><span class="checkmark"></span><span class="feat-text">Chamfer / Deburr</span></label>
+          <label class="feat-check"><input type="checkbox" value="fillet" class="feat-cb" id="f_fillet"/><span class="checkmark"></span><span class="feat-text">Fillet / Radius</span></label>
+          <label class="feat-check"><input type="checkbox" value="heat_treat" class="feat-cb" id="f_heat"/><span class="checkmark"></span><span class="feat-text">Heat Treatment</span></label>
+          <label class="feat-check"><input type="checkbox" value="surface_coat" class="feat-cb" id="f_coat"/><span class="checkmark"></span><span class="feat-text">Surface Coating</span></label>
+          <label class="feat-check"><input type="checkbox" value="gear_teeth" class="feat-cb" id="f_gear"/><span class="checkmark"></span><span class="feat-text">Gear Teeth (Hobbing)</span></label>
+          <label class="feat-check"><input type="checkbox" value="spline" class="feat-cb" id="f_spline"/><span class="checkmark"></span><span class="feat-text">Spline / Serration</span></label>
+        </div>
+      </div>
+    </div>
+
+    <!-- Advanced parameters -->
+    <div class="field-group">
+      <label class="field-label">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14M4.93 4.93a10 10 0 0 0 0 14.14"/></svg>
+        Advanced Parameters
+      </label>
+      <div class="input-row">
+        <div class="input-cell">
+          <span class="input-sub">Hole Diameter (mm)</span>
+          <input type="number" id="holeDia" class="field-input" placeholder="e.g. 12"/>
+        </div>
+        <div class="input-cell">
+          <span class="input-sub">Hole Depth (mm)</span>
+          <input type="number" id="holeDepth" class="field-input" placeholder="e.g. 30"/>
+        </div>
+      </div>
+      <div class="input-row">
+        <div class="input-cell">
+          <span class="input-sub">Thread Pitch (mm)</span>
+          <input type="number" id="threadPitch" class="field-input" placeholder="e.g. 1.5" step="0.5"/>
+        </div>
+        <div class="input-cell">
+          <span class="input-sub">Taper Angle (°)</span>
+          <input type="number" id="taperAngle" class="field-input" placeholder="e.g. 5" min="0" max="45"/>
+        </div>
+      </div>
+      <div class="input-row">
+        <div class="input-cell">
+          <span class="input-sub">Quantity</span>
+          <input type="number" id="quantity" class="field-input" placeholder="e.g. 100" min="1"/>
+        </div>
+        <div class="input-cell">
+          <span class="input-sub">Part Complexity</span>
+          <select id="complexity" class="field-select" style="margin-top:4px">
+            <option value="simple">Simple</option>
+            <option value="moderate" selected>Moderate</option>
+            <option value="complex">Complex</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <!-- Generate Button -->
+    <button class="btn-generate" id="generateBtn" onclick="generateProcessPlan()">
+      <span class="btn-glow"></span>
+      <svg class="btn-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+      <span class="btn-text">GENERATE PROCESS PLAN</span>
+      <span class="btn-corner tl"></span>
+      <span class="btn-corner tr"></span>
+      <span class="btn-corner bl"></span>
+      <span class="btn-corner br"></span>
+    </button>
+
+    <div class="validation-msg" id="validationMsg"></div>
+  </section>
+
+  <!-- RIGHT: Output Panel -->
+  <section class="panel output-panel" id="outputPanel">
+    <div class="panel-header">
+      <span class="panel-tag">OUTPUT LAYER</span>
+      <h2 class="panel-title">Process Plan</h2>
+      <div class="output-actions" id="outputActions" style="display:none">
+        <button class="btn-small" onclick="exportPlan()">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>
+          Export
+        </button>
+        <button class="btn-small" onclick="printPlan()">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+          Print
+        </button>
+      </div>
+    </div>
+
+    <!-- Placeholder / Welcome -->
+    <div class="output-placeholder" id="outputPlaceholder">
+      <div class="placeholder-icon">
+        <svg width="80" height="80" viewBox="0 0 80 80" fill="none">
+          <circle cx="40" cy="40" r="38" stroke="#00ffe7" stroke-width="1" stroke-dasharray="4 4" opacity="0.4"/>
+          <circle cx="40" cy="40" r="28" stroke="#00ffe7" stroke-width="1" opacity="0.2"/>
+          <polygon points="40,15 60,27.5 60,52.5 40,65 20,52.5 20,27.5" stroke="#00ffe7" stroke-width="1.5" fill="none" opacity="0.6"/>
+          <circle cx="40" cy="40" r="5" fill="#00ffe7" opacity="0.8"/>
+          <line x1="40" y1="15" x2="40" y2="25" stroke="#00ffe7" stroke-width="1" opacity="0.4"/>
+          <line x1="40" y1="55" x2="40" y2="65" stroke="#00ffe7" stroke-width="1" opacity="0.4"/>
+          <line x1="20" y1="27.5" x2="28" y2="32" stroke="#00ffe7" stroke-width="1" opacity="0.4"/>
+          <line x1="52" y1="48" x2="60" y2="52.5" stroke="#00ffe7" stroke-width="1" opacity="0.4"/>
+        </svg>
+      </div>
+      <p class="placeholder-title">Awaiting Part Definition</p>
+      <p class="placeholder-sub">Configure part parameters and features in the left panel, then click GENERATE PROCESS PLAN to produce a complete manufacturing route sheet.</p>
+      <div class="placeholder-tags">
+        <span>ISO 9001</span><span>CAPP</span><span>CIM</span><span>Rule-Based</span><span>Generative</span>
+      </div>
+    </div>
+
+    <!-- Output container -->
+    <div class="output-content" id="outputContent" style="display:none"></div>
+  </section>
+</main>
+
+<!-- Architecture / Logic Panel (Slide-in) -->
+<div class="overlay" id="overlay" onclick="closeLogicPanel()"></div>
+<aside class="logic-panel" id="logicPanel">
+  <div class="logic-panel-header">
+    <div>
+      <span class="panel-tag">DOCUMENTATION</span>
+      <h2 class="panel-title" style="margin-top:4px">System Architecture & Logic</h2>
+    </div>
+    <button class="btn-close" onclick="closeLogicPanel()">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+    </button>
+  </div>
+  <div class="logic-panel-body" id="logicPanelBody">
+    <!-- Filled by JS -->
+  </div>
+</aside>
+
+<!-- Toast notification -->
+<div class="toast" id="toast"></div>
+
+<script src="script.js"></script>
+</body>
+</html>
